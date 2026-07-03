@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>무한매수법 V27</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; background: #f1f5f9; color: #1e293b; padding: 10px; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+        .container { max-width: 100%; margin: 0 auto; }
+        
+        header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px 15px; border-radius: 14px; margin-bottom: 15px; text-align: center; }
+        header h1 { font-size: 20px; font-weight: 800; }
+        header p { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+
+        .tabs { display: flex; gap: 4px; margin-bottom: 15px; background: #e2e8f0; padding: 5px; border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .tab-btn { flex: 1; min-width: 55px; padding: 10px 4px; text-align: center; border-radius: 7px; font-weight: 700; font-size: 11px; cursor: pointer; border: none; background: transparent; color: #64748b; white-space: nowrap; }
+        .tab-btn.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+
+        .card { background: #fff; border-radius: 14px; padding: 15px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+        .card-title { font-size: 14px; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-group { display: flex; flex-direction: column; gap: 3px; }
+        label { font-size: 10px; font-weight: 700; color: #475569; }
+        input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; font-weight: 600; background: #f8fafc; width: 100%; }
+        input[readonly] { background: #e2e8f0; color: #64748b; }
+        .auto-filled { background: #eef2ff !important; border-color: #3b82f6 !important; }
+
+        .market-toggle { display: flex; background: #f1f5f9; border-radius: 7px; padding: 3px; }
+        .market-btn { flex: 1; padding: 6px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer; color: #64748b; }
+        .market-btn.active { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+        .btn { padding: 10px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-size: 13px; display: inline-flex; align-items: center; gap: 3px; justify-content: center; }
+        .btn-calc { background: #2563eb; color: white; width: 100%; margin-top: 10px; font-size: 15px; padding: 14px; }
+        .btn-first { background: #f59e0b; color: white; width: 100%; margin-top: 8px; font-weight: 800; padding: 12px; }
+        .btn-sm { padding: 5px 8px; font-size: 10px; border-radius: 4px; }
+        .btn-outline { background: white; border: 1px solid #cbd5e1; color: #334155; }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+        .btn-fetch { background: #10b981; color: white; padding: 5px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+        .btn-naver { background: #03c75a; color: white; padding: 5px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+        .btn-api { background: #8b5cf6; color: white; padding: 5px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+        .btn-group { display: flex; gap: 3px; flex-wrap: wrap; }
+
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 15px; }
+        .dash-item { background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; text-align: center; }
+        .dash-label { font-size: 9px; color: #64748b; font-weight: 700; }
+        .dash-val { font-size: 16px; font-weight: 800; color: #0f172a; font-family: monospace; }
+        .txt-red { color: #ef4444; } .txt-blue { color: #3b82f6; } .txt-purple { color: #8b5cf6; } .txt-green { color: #10b981; }
+
+        .order-box { background: #fff; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+        .order-box.sell-all { border-top: 3px solid #ef4444; }
+        .order-box.sell-qtr { border-top: 3px solid #f59e0b; background: #fffbeb; }
+        .order-box.buy-norm { border-top: 3px solid #3b82f6; }
+        .order-box.buy-def { border-top: 3px solid #8b5cf6; background: #f5f3ff; }
+        .box-head { display: flex; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1; font-size: 12px; font-weight: 800; }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; }
+        .row-val { font-weight: 800; font-family: monospace; font-size: 13px; }
+        .hidden { display: none !important; }
+
+        .ref-chip { display: inline-flex; align-items: center; gap: 3px; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px 7px; border-radius: 12px; font-size: 10px; font-weight: 600; cursor: pointer; margin-right: 3px; margin-bottom: 3px; }
+        .ref-chip .sym { font-family: monospace; color: #2563eb; }
+
+        .journal-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-top: 8px; }
+        .journal-table th, .journal-table td { padding: 5px 3px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+        .journal-table th { background: #f8fafc; font-weight: 700; font-size: 9px; color: #64748b; }
+        .journal-table input, .journal-table select { width: 100%; padding: 3px; border: 1px solid #e2e8f0; border-radius: 3px; font-size: 10px; text-align: center; }
+
+        .api-status { padding: 3px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+        .api-active { background: #d1fae5; color: #065f46; }
+        .api-inactive { background: #fef3c7; color: #92400e; }
+
+        @media (max-width: 380px) {
+            .dash-grid { grid-template-columns: 1fr 1fr; }
+            .dash-val { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>💎 무한매수법 V27</h1>
+        <p>한국투자증권 API · 네이버 증권 · 폭락장 5단계</p>
+    </header>
+
+    <div class="tabs" id="slotTabs"></div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>🔑 API 설정</span>
+            <span class="api-status" id="apiStatus">⚙️ 미설정</span>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>App Key</label><input type="text" id="apiKey" placeholder="발급받은 Key" onchange="saveApiKey()"></div>
+            <div class="form-group"><label>App Secret</label><input type="password" id="apiSecret" placeholder="발급받은 Secret" onchange="saveApiKey()"></div>
+        </div>
+        <div style="font-size:9px; color:#64748b; margin-top:5px;">💡 apiportal.koreainvestment.com</div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>⚙️ 설정</span>
+            <div class="market-toggle">
+                <div class="market-btn active" id="btnUS" onclick="setMarket('US')">🇺🇸 $</div>
+                <div class="market-btn" id="btnKR" onclick="setMarket('KR')">🇰🇷 ₩</div>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>종목</label><input type="text" id="ticker" placeholder="SOXL, 005930" onchange="saveData()"></div>
+            <div class="form-group"><label>원금 (<span class="currency-sym">$</span>)</label><input type="number" id="capital" placeholder="총 예산" onchange="saveData()"></div>
+            <div class="form-group"><label>분할</label><select id="splits" onchange="saveData()"><option value="40">40분할</option><option value="30">30분할</option><option value="20">20분할</option></select></div>
+            <div class="form-group"><label>회차</label><input type="number" id="turn" value="1" readonly class="auto-filled"></div>
+            <div class="form-group"><label style="color:#ef4444;">전량익절%</label><input type="number" id="targetPct" value="10" step="0.5" onchange="saveData()"></div>
+            <div class="form-group"><label style="color:#d97706;">쿼터익절%</label><input type="number" id="quarterPct" value="5" step="0.5" onchange="saveData()"></div>
+        </div>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0;">
+            <span style="font-size:10px; font-weight:700; color:#64748b;">📌 즐겨찾기:</span>
+            <div id="refChipsContainer" style="display:inline;"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📊 상태 및 시황</div>
+        <div class="grid-2">
+            <div class="form-group"><label>보유수량</label><input type="number" id="shares" value="0" readonly class="auto-filled"></div>
+            <div class="form-group"><label>평균단가</label><input type="number" id="avgPrice" value="0" step="0.01" readonly class="auto-filled"></div>
+            <div class="form-group" style="grid-column:1/-1;">
+                <label>현재가
+                    <span class="btn-group">
+                        <button class="btn-api" id="apiFetchBtn" onclick="fetchPriceAPI()">API</button>
+                        <button class="btn-fetch" id="fetchBtn" onclick="fetchPrice()">시세</button>
+                        <button class="btn-naver" onclick="openNaver()">네이버</button>
+                    </span>
+                </label>
+                <input type="number" id="marketPrice" value="0" step="0.01" placeholder="직접 입력" onchange="saveData()">
+            </div>
+        </div>
+        <button class="btn btn-first" id="btnFirstBuy" onclick="startFirstBuy()" style="display:none;">🚀 1회차 시작</button>
+        <button class="btn btn-calc" onclick="calculate()">📊 가이드 생성</button>
+    </div>
+
+    <div id="resultArea" class="hidden">
+        <div class="dash-grid">
+            <div class="dash-item"><div class="dash-label">현재가</div><div class="dash-val txt-green" id="resPrice">$0</div></div>
+            <div class="dash-item"><div class="dash-label">T값</div><div class="dash-val txt-purple" id="resT">0.0T</div></div>
+            <div class="dash-item"><div class="dash-label">소진율</div><div class="dash-val" id="resSpent">0%</div></div>
+            <div class="dash-item"><div class="dash-label">수익률</div><div class="dash-val" id="resRet">0%</div></div>
+            <div class="dash-item" style="grid-column:1/-1;"><div class="dash-label">1회차 예산</div><div class="dash-val txt-blue" id="resBudget">$0</div></div>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">🛒 매도 주문</div>
+        <div class="order-box sell-all">
+            <div class="box-head"><span>🔴 전량 매도</span><span class="badge" style="background:#fee2e2;color:#b91c1c;">100%</span></div>
+            <div class="row"><span>수량</span><span class="row-val" id="outSellQty">0주</span></div>
+            <div class="row"><span>지정가</span><span class="row-val txt-red" id="outSellPrice" style="font-size:15px;">$0</span></div>
+        </div>
+        <div class="order-box sell-qtr">
+            <div class="box-head"><span>🟠 쿼터 매도</span><span class="badge" style="background:#fef3c7;color:#b45309;">25%</span></div>
+            <div class="row"><span>수량</span><span class="row-val" id="outQtrQty">0주</span></div>
+            <div class="row"><span>지정가</span><span class="row-val" id="outQtrPrice" style="color:#d97706;font-size:15px;">$0</span></div>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; margin:12px 0 8px;">🛒 매수 주문</div>
+        <div id="buyBoxArea"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>📒 매매 일지</span>
+            <button class="btn-sm btn-outline" onclick="addJournalRow()">+ 추가</button>
+        </div>
+        <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+            <table class="journal-table">
+                <thead><tr><th>날짜</th><th>구분</th><th>수량</th><th>단가</th><th>총액</th><th>비고</th><th></th></tr></thead>
+                <tbody id="journalBody"></tbody>
+            </table>
+        </div>
+        <button class="btn-sm btn-danger" onclick="clearJournal()" style="margin-top:5px;">초기화</button>
+    </div>
+</div>
+
+<script>
+    const SLOT_COUNT = 5;
+    let currentSlot = 1;
+    let slotNames = JSON.parse(localStorage.getItem('msn27')) || ['계좌1','계좌2','계좌3','계좌4','계좌5'];
+    let appData = JSON.parse(localStorage.getItem('md27')) || {};
+    let journalData = JSON.parse(localStorage.getItem('mj27')) || {};
+    let apiConfig = JSON.parse(localStorage.getItem('ma27')) || { appKey:'', appSecret:'' };
+
+    for (let i=1; i<=SLOT_COUNT; i++) {
+        if (!appData[i]) appData[i] = defaultData();
+        if (!journalData[i]) journalData[i] = [];
+    }
+
+    function defaultData() {
+        return { market:'US', ticker:'', capital:'', splits:'40', turn:'1', targetPct:'10', quarterPct:'5', shares:'0', avgPrice:'0', marketPrice:'' };
+    }
+
+    const symbolRefs = {
+        US: [{ name:'SOXL', sym:'SOXL' },{ name:'TQQQ', sym:'TQQQ' },{ name:'QLD', sym:'QLD' },{ name:'NVDA', sym:'NVDA' }],
+        KR: [{ name:'삼성전자', sym:'005930' },{ name:'하이닉스', sym:'000660' },{ name:'KODEX반도체', sym:'091160' },{ name:'TIGER레버리지', sym:'123320' }]
+    };
+
+    function init() { buildTabs(); loadDataToUI(); renderRefs(); renderJournal(); updateStateFromJournal(); loadApiConfig(); }
+
+    function buildTabs() {
+        const container = document.getElementById('slotTabs');
+        container.innerHTML = '';
+        for (let i=1; i<=SLOT_COUNT; i++) {
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${i===currentSlot?'active':''}`;
+            btn.textContent = slotNames[i-1];
+            btn.onclick = () => switchSlot(i);
+            btn.ondblclick = () => {
+                const name = prompt('이름:', slotNames[i-1]);
+                if (name) { slotNames[i-1] = name; localStorage.setItem('msn27', JSON.stringify(slotNames)); buildTabs(); }
+            };
+            container.appendChild(btn);
+        }
+    }
+
+    function switchSlot(n) {
+        saveData(); saveJournal();
+        currentSlot = n;
+        document.getElementById('resultArea').classList.add('hidden');
+        loadDataToUI(); renderRefs(); renderJournal(); updateStateFromJournal(); buildTabs();
+    }
+
+    function loadApiConfig() {
+        document.getElementById('apiKey').value = apiConfig.appKey || '';
+        document.getElementById('apiSecret').value = apiConfig.appSecret || '';
+        updateApiStatus();
+    }
+
+    function saveApiKey() {
+        apiConfig.appKey = document.getElementById('apiKey').value.trim();
+        apiConfig.appSecret = document.getElementById('apiSecret').value.trim();
+        localStorage.setItem('ma27', JSON.stringify(apiConfig));
+        updateApiStatus();
+    }
+
+    function updateApiStatus() {
+        const s = document.getElementById('apiStatus');
+        if (apiConfig.appKey && apiConfig.appSecret) { s.textContent = '✅ 활성'; s.className = 'api-status api-active'; }
+        else { s.textContent = '⚙️ 미설정'; s.className = 'api-status api-inactive'; }
+    }
+
+    function renderRefs() {
+        const list = symbolRefs[appData[currentSlot]?.market || 'US'];
+        document.getElementById('refChipsContainer').innerHTML = list.map(i => `<span class="ref-chip" onclick="quickSelect('${i.sym}')">${i.name}</span>`).join('');
+    }
+
+    function quickSelect(s) { document.getElementById('ticker').value = s; saveData(); }
+
+    function setMarket(m) {
+        appData[currentSlot].market = m;
+        document.getElementById('btnUS').className = `market-btn ${m==='US'?'active':''}`;
+        document.getElementById('btnKR').className = `market-btn ${m==='KR'?'active':''}`;
+        document.querySelectorAll('.currency-sym').forEach(e => e.textContent = m==='US'?'$':'₩');
+        saveData(); renderRefs();
+    }
+
+    function loadDataToUI() {
+        const d = appData[currentSlot];
+        setMarket(d.market || 'US');
+        document.getElementById('ticker').value = d.ticker || '';
+        document.getElementById('capital').value = d.capital || '';
+        document.getElementById('splits').value = d.splits || '40';
+        document.getElementById('targetPct').value = d.targetPct || '10';
+        document.getElementById('quarterPct').value = d.quarterPct || '5';
+        document.getElementById('marketPrice').value = d.marketPrice || '';
+    }
+
+    function saveData() {
+        appData[currentSlot] = {
+            ...appData[currentSlot],
+            ticker: document.getElementById('ticker').value.trim(),
+            capital: document.getElementById('capital').value,
+            splits: document.getElementById('splits').value,
+            targetPct: document.getElementById('targetPct').value,
+            quarterPct: document.getElementById('quarterPct').value,
+            shares: document.getElementById('shares').value,
+            avgPrice: document.getElementById('avgPrice').value,
+            marketPrice: document.getElementById('marketPrice').value,
+            turn: document.getElementById('turn').value
+        };
+        localStorage.setItem('md27', JSON.stringify(appData));
+    }
+
+    async function fetchPriceAPI() {
+        if (!apiConfig.appKey || !apiConfig.appSecret) return alert('API 키를 입력하세요.\napiportal.koreainvestment.com');
+        const ticker = document.getElementById('ticker').value.trim();
+        if (!ticker) return alert('종목 입력');
+        if (appData[currentSlot]?.market !== 'KR') return alert('한국 주식만 가능');
+
+        const btn = document.getElementById('apiFetchBtn');
+        btn.textContent = '...'; btn.disabled = true;
+
+        try {
+            const tokenRes = await fetch('https://openapi.koreainvestment.com:9443/oauth2/tokenP', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ grant_type: 'client_credentials', appkey: apiConfig.appKey, appsecret: apiConfig.appSecret })
+            });
+            const tokenData = await tokenRes.json();
+            if (!tokenData.access_token) throw new Error('토큰 실패');
+
+            const priceRes = await fetch(`https://openapi.koreainvestment.com:9443/uapi/domestic-stock/v1/quotations/inquire-price?FID_COND_MRKT_DIV_CODE=J&FID_INPUT_ISCD=${ticker}`, {
+                headers: { 'Content-Type': 'application/json', 'authorization': `Bearer ${tokenData.access_token}`, 'appkey': apiConfig.appKey, 'appsecret': apiConfig.appSecret, 'tr_id': 'FHKST01010100' }
+            });
+            const priceData = await priceRes.json();
+            if (priceData.rt_cd === '0' && priceData.output) {
+                document.getElementById('marketPrice').value = parseInt(priceData.output.stck_prpr);
+                btn.textContent = '✅'; saveData();
+            } else throw new Error(priceData.msg1 || '조회 실패');
+        } catch(e) {
+            alert('API 오류: ' + e.message);
+            btn.textContent = '❌';
+        }
+        setTimeout(() => { btn.textContent = 'API'; btn.disabled = false; }, 2000);
+    }
+
+    function openNaver() {
+        const ticker = document.getElementById('ticker').value.trim();
+        if (!ticker) return alert('종목 입력');
+        const market = appData[currentSlot]?.market || 'US';
+        const url = market === 'KR' ? `https://m.stock.naver.com/item/main.nhn#/stocks/${ticker}/total` : `https://m.stock.naver.com/worldstock/stock/${ticker}.O/total`;
+        window.open(url, '_blank');
+    }
+
+    async function fetchPrice() {
+        const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+        const market = appData[currentSlot].market;
+        const btn = document.getElementById('fetchBtn');
+        if(!ticker) return alert('종목 입력');
+        btn.textContent = '...'; btn.disabled = true;
+
+        let yahooSymbol = ticker;
+        if (market === 'KR' && /^\d{6}$/.test(ticker)) yahooSymbol = ticker + '.KS';
+        const proxies = ['https://api.allorigins.win/raw?url=', 'https://corsproxy.io/?url='];
+        let price = null;
+
+        for (let p of proxies) {
+            try {
+                const r = await fetch(p + encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbol}`), { signal: AbortSignal.timeout(5000) });
+                const d = await r.json();
+                if (d.chart?.result) { price = d.chart.result[0].meta.regularMarketPrice; break; }
+            } catch(e) {}
+        }
+        if (!price && market === 'KR') {
+            for (let p of proxies) {
+                try {
+                    const r = await fetch(p + encodeURIComponent(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.KQ`), { signal: AbortSignal.timeout(5000) });
+                    const d = await r.json();
+                    if (d.chart?.result) { price = d.chart.result[0].meta.regularMarketPrice; break; }
+                } catch(e) {}
+            }
+        }
+
+        if (price) {
+            document.getElementById('marketPrice').value = market === 'KR' ? Math.round(price) : price.toFixed(2);
+            btn.textContent = '✅'; saveData();
+        } else {
+            alert('시세 실패. 네이버 버튼으로 확인하세요.');
+            btn.textContent = '❌';
+        }
+        setTimeout(() => { btn.textContent = '시세'; btn.disabled = false; }, 2000);
+    }
+
+    function calculateHoldings() {
+        const entries = journalData[currentSlot] || [];
+        let shares = 0, cost = 0, buyAmount = 0;
+        for (const e of entries) {
+            if (e.type === '매수') { shares += e.shares; cost += e.shares * e.price; buyAmount += e.shares * e.price; }
+            else { const avg = shares > 0 ? cost / shares : 0; const s = Math.abs(e.shares); cost -= s * avg; shares -= s; if (shares <= 0) { shares = 0; cost = 0; } }
+        }
+        return { shares, avg: shares > 0 ? cost / shares : 0, buyAmount };
+    }
+
+    function updateStateFromJournal() {
+        const h = calculateHoldings();
+        const isUS = appData[currentSlot]?.market === 'US';
+        const cap = parseFloat(document.getElementById('capital').value) || 4000;
+        const splits = parseInt(document.getElementById('splits').value) || 40;
+        const daily = cap / splits;
+        document.getElementById('shares').value = h.shares;
+        document.getElementById('avgPrice').value = isUS ? h.avg.toFixed(2) : Math.round(h.avg);
+        document.getElementById('turn').value = h.buyAmount > 0 ? Math.ceil(h.buyAmount / daily) : 1;
+        document.getElementById('btnFirstBuy').style.display = (journalData[currentSlot]||[]).length === 0 ? 'block' : 'none';
+        saveData();
+    }
+
+    function startFirstBuy() {
+        const marketPrice = parseFloat(document.getElementById('marketPrice').value);
+        if (!marketPrice) return alert('현재가 입력 필요');
+        journalData[currentSlot].push({ date: new Date().toISOString().slice(0,10), type:'매수', shares:1, price:marketPrice, note:'1회차' });
+        saveJournal(); updateStateFromJournal(); renderJournal(); calculate();
+    }
+
+    function saveJournal() { localStorage.setItem('mj27', JSON.stringify(journalData)); }
+    function addJournalRow() {
+        journalData[currentSlot].push({ date: new Date().toISOString().slice(0,10), type:'매수', shares:0, price:0, note:'' });
+        saveJournal(); renderJournal(); updateStateFromJournal();
+    }
+    function updateJournalRow(idx, field, value) {
+        if (field==='shares') journalData[currentSlot][idx].shares = parseInt(value)||0;
+        else if (field==='price') journalData[currentSlot][idx].price = parseFloat(value)||0;
+        else journalData[currentSlot][idx][field] = value;
+        saveJournal(); renderJournal(); updateStateFromJournal();
+    }
+    function deleteJournalRow(idx) { journalData[currentSlot].splice(idx,1); saveJournal(); renderJournal(); updateStateFromJournal(); }
+    function clearJournal() { if(confirm('초기화?')) { journalData[currentSlot]=[]; saveJournal(); renderJournal(); updateStateFromJournal(); } }
+
+    function renderJournal() {
+        const tbody = document.getElementById('journalBody');
+        const entries = journalData[currentSlot] || [];
+        if (!entries.length) { tbody.innerHTML = '<tr><td colspan="7" style="padding:15px;color:#94a3b8;">거래 내역 없음</td></tr>'; return; }
+        const isUS = appData[currentSlot]?.market === 'US';
+        tbody.innerHTML = entries.map((e,i) => {
+            const total = e.shares * e.price;
+            return `<tr>
+                <td><input type="date" value="${e.date}" onchange="updateJournalRow(${i},'date',this.value)"></td>
+                <td><select onchange="updateJournalRow(${i},'type',this.value)"><option ${e.type==='매수'?'selected':''}>매수</option><option ${e.type==='매도'?'selected':''}>매도</option></select></td>
+                <td><input type="number" value="${e.shares}" onchange="updateJournalRow(${i},'shares',this.value)"></td>
+                <td><input type="number" step="${isUS?'0.01':'1'}" value="${e.price}" onchange="updateJournalRow(${i},'price',this.value)"></td>
+                <td>${total?total.toLocaleString():'-'}</td>
+                <td><input value="${e.note||''}" onchange="updateJournalRow(${i},'note',this.value)" placeholder="비고" style="width:40px;"></td>
+                <td><button class="btn-sm btn-danger" onclick="deleteJournalRow(${i})">X</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    function formatCurrency(val, market) {
+        return market==='KR' ? '₩'+Math.round(val).toLocaleString() : '$'+parseFloat(val).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    }
+
+    function calculate() {
+        updateStateFromJournal();
+        const d = appData[currentSlot];
+        const isKR = d.market === 'KR';
+        const cap = parseFloat(d.capital) || 0;
+        const splits = parseInt(d.splits) || 40;
+        const turn = parseInt(document.getElementById('turn').value) || 1;
+        const tPct = parseFloat(d.targetPct) || 10;
+        const qPct = parseFloat(d.quarterPct) || 5;
+        const shares = parseFloat(document.getElementById('shares').value) || 0;
+        const avg = parseFloat(document.getElementById('avgPrice').value) || 0;
+        const market = parseFloat(document.getElementById('marketPrice').value) || 0;
+        if (!cap || !market) return alert('원금과 현재가 입력');
+
+        const daily = cap / splits;
+        const invested = shares * avg;
+        const tVal = invested / daily;
+        const spent = (invested / cap) * 100;
+        const ret = avg > 0 ? ((market - avg) / avg) * 100 : 0;
+
+        document.getElementById('resPrice').textContent = formatCurrency(market, d.market);
+        document.getElementById('resT').textContent = tVal.toFixed(1)+'T';
+        document.getElementById('resSpent').textContent = spent.toFixed(1)+'%';
+        document.getElementById('resRet').textContent = (ret>0?'+':'')+ret.toFixed(2)+'%';
+        document.getElementById('resRet').className = 'dash-val '+(ret>=0?'txt-red':'txt-blue');
+        document.getElementById('resBudget').textContent = formatCurrency(daily, d.market);
+
+        const base = avg || market;
+        let sellPrc = base * (1 + tPct/100), qtrPrc = base * (1 + qPct/100);
+        let qtrQty = Math.floor(shares*0.25) || (shares>0?1:0);
+        const fullQty = Math.max(0, shares - qtrQty);
+        if (isKR) { sellPrc = Math.floor(sellPrc); qtrPrc = Math.floor(qtrPrc); }
+
+        document.getElementById('outSellQty').textContent = fullQty+'주 (쿼터제외)';
+        document.getElementById('outSellPrice').textContent = formatCurrency(sellPrc, d.market);
+        document.getElementById('outQtrQty').textContent = qtrQty+'주';
+        document.getElementById('outQtrPrice').textContent = formatCurrency(qtrPrc, d.market);
+
+        const isDefense = turn > splits/2 && avg > market;
+        const half = daily/2, tier5 = daily/5;
+        const q1 = Math.max(1, Math.floor(half/base));
+        const qBig = Math.max(1, Math.floor(half/(market*1.15)));
+        const steps = [1.0,0.98,0.96,0.94,0.92];
+        const labels = ['평단','-2%','-4%','-6%','-8%'];
+        let defenseRows = '';
+        steps.forEach((s,i) => {
+            const p = avg*s;
+            const q = Math.max(1, Math.floor(tier5/p));
+            defenseRows += `<div class="row"><span>${i+1}단계 (${labels[i]})</span><span class="row-val">${q}주 @ ${formatCurrency(isKR?Math.round(p):p, d.market)}</span></div>`;
+        });
+
+        document.getElementById('buyBoxArea').innerHTML = `
+            <div class="order-box buy-norm">
+                <div class="box-head"><span class="txt-blue">🔵 일반 LOC</span><span class="badge" style="background:#eff6ff;color:#1d4ed8;">정석</span></div>
+                <div class="row"><span>1단계(평단)</span><span class="row-val">${q1}주 @ ${formatCurrency(base, d.market)}</span></div>
+                <div class="row"><span>2단계(큰수+15%)</span><span class="row-val txt-blue">${qBig}주 @ ${formatCurrency(market*1.15, d.market)}</span></div>
+            </div>
+            <div class="order-box buy-def" style="${isDefense?'':'opacity:0.6'}">
+                <div class="box-head"><span class="txt-purple">🛡️ 방어 5단계</span><span class="badge" style="background:#ede9fe;color:#6d28d9;">${isDefense?'✅ 활성':'⚠️ 대기'}</span></div>
+                ${defenseRows}
+                <div class="row" style="color:#ef4444;text-decoration:line-through;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;"><span>큰수매수</span><span>진행 안함</span></div>
+            </div>`;
+        document.getElementById('resultArea').classList.remove('hidden');
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
